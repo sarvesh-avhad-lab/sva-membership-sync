@@ -26,6 +26,16 @@ function sva_sync_grant_membership( $user_id, $group_id ) {
 	$variation_id = $first_item->get_variation_id();
 
 	// I want store custom field
+	// get membership plan id
+	
+	$plan_id = get_post_meta(
+		$variation_id,
+		'_sva_membership_plan_id',
+		true
+	);
+
+	// I have student Id so assign membership to the student
+	
 	
 }
 
