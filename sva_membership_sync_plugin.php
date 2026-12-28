@@ -46,10 +46,25 @@ function sva_sync_grant_membership( $user_id, $group_id ) {
 		$args,
 		'create'
 	);
+
+	// save the plan id of the student
+	update_user_meta( $user_id, '_sva_group_plan_' . $group_id, $plan_id );
 	
 }
 
 add_action( 'ld_added_group_access', 'sva_sync_grant_membership', 10, 2 );
+
+/**
+ * Function to remove student from the group
+ */
+
+function sva_sync_remove_membership( $user_id, $group_id ){
+
+
+	$user_membership = wc_memberships_get_user_membership( $user_id, $plan_id );
+}
+
+add_action( 'ld_removed_group_access', 'sva_sync_remove_membership', 15, 2);
 
 // function to store membership pan id against varation product
 function sva_sync_store_membership_plan_id( $loop, $variation_data, $variation ){
