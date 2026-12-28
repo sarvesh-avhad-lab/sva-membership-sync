@@ -71,6 +71,9 @@ function sva_sync_remove_membership( $user_id, $group_id ){
 	// delete_user_meta( $user_id, '_sva_group_plan_' . $group_id );
 
 	$user_membership->update_status( 'cancelled' );
+
+	delete_user_meta( $user_id, '_sva_group_plan_' . $group_id );
+	delete_user_meta( $user_id, '_sva_group_membership_' . $group_id );
 }
 
 add_action( 'ld_removed_group_access', 'sva_sync_remove_membership', 15, 2);
