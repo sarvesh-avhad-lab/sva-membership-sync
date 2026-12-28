@@ -20,7 +20,28 @@ function sva_sync_grant_membership( $user_id, $group_id ) {
 
 	$product_id = $first_item->get_product_id();
 	$variation_id = $first_item->get_variation_id();
+
+	// I want store custom field
 	
 }
 
 add_action( 'ld_added_group_access', 'sva_grant_membership', 10, 2 );
+
+// function to store membership pan id against varation product
+function sva_sync_store_membership_plan_id( $loop, $variation_data, $variation ){
+	woocommerce_wp_text_field(
+		array(
+			'id' = '_sva_membership_plan_id_' . $loop,
+			'name' = '_sva_membership_plan_id_' . $loop,
+			'value' = get_post_meta(
+				$variation_id,
+				'_sva_membership_plan_id',
+				true
+			),
+			'label' = 'Membership Plan ID',
+			'type' = 'number'
+		)
+	)
+}	
+
+add_action ( 'woocommerce_product_after_variable_attributes', 'sva_sync_store_membership_plan_id', 9, 3)
