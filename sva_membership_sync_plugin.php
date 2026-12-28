@@ -6,6 +6,10 @@
  * Author: Sarvesh Avhad
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // Entry point
 function sva_sync_grant_membership( $user_id, $group_id ) {
 	
@@ -25,23 +29,33 @@ function sva_sync_grant_membership( $user_id, $group_id ) {
 	
 }
 
-add_action( 'ld_added_group_access', 'sva_grant_membership', 10, 2 );
+add_action( 'ld_added_group_access', 'sva_sync_grant_membership', 10, 2 );
 
 // function to store membership pan id against varation product
 function sva_sync_store_membership_plan_id( $loop, $variation_data, $variation ){
-	woocommerce_wp_text_field(
-		array(
-			'id' = '_sva_membership_plan_id_' . $loop,
-			'name' = '_sva_membership_plan_id_' . $loop,
-			'value' = get_post_meta(
-				$variation_id,
-				'_sva_membership_plan_id',
-				true
-			),
-			'label' = 'Membership Plan ID',
-			'type' = 'number'
-		)
-	)
+	woocommerce_wp_text_input(
+        array(
+            'id'          => '_sva_membership_plan_id_' . $loop,
+            'name'        => '_sva_membership_plan_id[' . $loop . ']',
+            'value'       => get_post_meta(
+                $variation->ID,
+                '_sva_membership_plan_id',
+                true
+            ),
+            'label'       => 'Membership Plan ID',
+            'type'        => 'number',
+            'desc_tip'    => true,
+            'description' => 'Enter the WooCommerce Membership Plan ID for this variation.',
+        )
+    );
 }	
 
-add_action ( 'woocommerce_product_after_variable_attributes', 'sva_sync_store_membership_plan_id', 9, 3)
+add_action ( 'woocommerce_product_after_variable_attributes', 'sva_sync_store_membership_plan_id', 8, 3 );
+
+
+function sva_sync_save_membership_plan_id( $variation_id, $i ){
+	$name_key = '_sva_membership_plan_id_' . $loop;
+	
+}
+
+add_action( 'woocommerce_save_product_variation', 'sva_sync_save_membership_plan_id', 9, 2 );
