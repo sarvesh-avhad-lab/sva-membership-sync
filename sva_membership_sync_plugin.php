@@ -49,6 +49,9 @@ function sva_sync_grant_membership( $user_id, $group_id ) {
 
 	// save the plan id of the student
 	update_user_meta( $user_id, '_sva_group_plan_' . $group_id, $plan_id );
+
+	$membership_id = $membership->get_id();
+	update_user_meta( $user_id, '_sva_group_membership_' . $group_id, $membership_id );
 	
 }
 
@@ -60,9 +63,9 @@ add_action( 'ld_added_group_access', 'sva_sync_grant_membership', 10, 2 );
 
 function sva_sync_remove_membership( $user_id, $group_id ){
 
-    $plan_id = get_user_meta( $user_id, '_sva_group_plan_' . $group_id, true );
+    $membership_id = get_user_meta( $user_id, '_sva_group_membership_' . $group_id, true );
 
-	$user_membership = wc_memberships_get_user_membership( $user_id, $plan_id );
+	$user_membership = wc_memberships_get_user_membership( $membership_id );
 
 	wp_delete_post( $user_membership->get_id() );
 	delete_user_meta( $user_id, '_sva_group_plan_' . $group_id );
