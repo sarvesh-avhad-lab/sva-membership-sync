@@ -37,11 +37,7 @@ function sva_sync_store_membership_plan_id( $loop, $variation_data, $variation )
         array(
             'id'          => '_sva_membership_plan_id_' . $loop,
             'name'        => '_sva_membership_plan_id[' . $loop . ']',
-            'value'       => get_post_meta(
-                $variation->ID,
-                '_sva_membership_plan_id',
-                true
-            ),
+            'value'       => get_post_meta( $variation->ID, '_sva_membership_plan_id', true ),
             'label'       => 'Membership Plan ID',
             'type'        => 'number',
             'desc_tip'    => true,
@@ -53,9 +49,18 @@ function sva_sync_store_membership_plan_id( $loop, $variation_data, $variation )
 add_action ( 'woocommerce_product_after_variable_attributes', 'sva_sync_store_membership_plan_id', 8, 3 );
 
 
-function sva_sync_save_membership_plan_id( $variation_id, $i ){
-	$name_key = '_sva_membership_plan_id_' . $loop;
-	
+// Save Membership Plan ID for each variation.
+function sva_sync_save_membership_plan_id( $variation_id, $i ) {
+
+	$plan_id = absint(
+		wp_unslash( $_POST['sva_membership_plan_id'][ $i ] )
+	);
+
+	update_post_meta(
+		$variation_id,
+		'_sva_membership_plan_id',
+		$plan_id
+	);
 }
 
-add_action( 'woocommerce_save_product_variation', 'sva_sync_save_membership_plan_id', 9, 2 );
+add_action( 'woocommerce_save_product_variation', 'sva_sync_save_membership_plan_id', 10, 2 ); 
