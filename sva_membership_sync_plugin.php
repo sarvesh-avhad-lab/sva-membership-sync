@@ -14,13 +14,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 function sva_sync_grant_membership( $user_id, $group_id ) {
 	
 	$leaders_ids     = learndash_get_groups_administrator_ids( $group_id );
-	$first_leader_id = $leaders_ids[0];
+	$first_leader_id = reset( $leaders_ids );
 
 	$subscriptions      = wcs_get_users_subscriptions( $first_leader_id );
-	$first_subscription = $subscriptions[0];
+	$first_subscription = reset( $subscriptions );
 
 	$items = $first_subscription->get_items();
-	$first_item = $items[0];
+	$first_item = reset( $items );
 
 	$product_id = $first_item->get_product_id();
 	$variation_id = $first_item->get_variation_id();
@@ -35,7 +35,17 @@ function sva_sync_grant_membership( $user_id, $group_id ) {
 	);
 
 	// I have student Id so assign membership to the student
-	
+	// $Student_ids = learndash_get_groups_user_ids( $group_id );
+
+	$args = array(
+		'plan_id' => $plan_id,
+		'user_id' => $user_id,
+	);
+
+	$membership = wc_memberships_create_user_membership(
+		$args,
+		'create'
+	);
 	
 }
 
@@ -63,7 +73,7 @@ add_action ( 'woocommerce_product_after_variable_attributes', 'sva_sync_store_me
 function sva_sync_save_membership_plan_id( $variation_id, $i ) {
 
 	$plan_id = absint(
-		wp_unslash( $_POST['sva_membership_plan_id'][ $i ] )
+		wp_unslash( $_POST['_sva_membership_plan_id'][ $i ] )
 	);
 
 	update_post_meta(
