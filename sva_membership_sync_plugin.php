@@ -5,3 +5,10 @@
  * Version : 1.0.0
  * Author: Sarvesh Avhad
  */
+
+// Entry point
+function sva_sync_grant_membership( $user_id, $group_id ) {
+	
+}
+
+add_action( 'ld_added_group_access', 'sva_grant_membership', 10, 2 );
