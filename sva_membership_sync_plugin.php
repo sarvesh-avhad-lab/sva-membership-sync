@@ -18,7 +18,8 @@ function sva_sync_grant_membership( $user_id, $group_id ) {
 	$items = $first_subscription->get_items();
 	$first_item = $items[0];
 
-	
+	$product_id = $first_item->get_product_id();
+	$variation_id = $first_item->get_variation_id();
 	
 }
 
