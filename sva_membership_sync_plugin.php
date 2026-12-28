@@ -67,8 +67,10 @@ function sva_sync_remove_membership( $user_id, $group_id ){
 
 	$user_membership = wc_memberships_get_user_membership( $membership_id );
 
-	wp_delete_post( $user_membership->get_id() );
-	delete_user_meta( $user_id, '_sva_group_plan_' . $group_id );
+	// wp_delete_post( $user_membership->get_id() );
+	// delete_user_meta( $user_id, '_sva_group_plan_' . $group_id );
+
+	$user_membership->update_status( 'cancelled' );
 }
 
 add_action( 'ld_removed_group_access', 'sva_sync_remove_membership', 15, 2);
