@@ -10,8 +10,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// $my_group_id = 0;
-
 // Entry point
 function sva_sync_grant_membership( $user_id, $group_id ) {
 	
@@ -21,19 +19,8 @@ function sva_sync_grant_membership( $user_id, $group_id ) {
 	$leader_memberships = wc_memberships_get_user_memberships( $first_leader_id );
 	$leaders_first_membership = reset( $leader_memberships );
 
-	
-	// get membership plan id
 	$plan_id = $leaders_first_membership->get_plan_id();
 	
-	// $plan_id = get_post_meta(
-	// 	$variation_id,
-	// 	'_sva_membership_plan_id',
-	// 	true
-	// );
-
-	// user id is student id
-	
-
 	$args = array(
 		'plan_id' => $plan_id,
 		'user_id' => $user_id,
@@ -44,14 +31,10 @@ function sva_sync_grant_membership( $user_id, $group_id ) {
 		'create'
 	);
 
-	// save the plan id of the student
 	update_user_meta( $user_id, '_sva_group_plan_' . $group_id, $plan_id );
 
 	$membership_id = $membership->get_id();
 	update_user_meta( $user_id, '_sva_group_membership_' . $group_id, $membership_id );
-
-	// global $my_group_id;
-    // global $my_group_id = $group_id;
 }
 
 add_action( 'ld_added_group_access', 'sva_sync_grant_membership', 10, 2 );
@@ -66,9 +49,6 @@ function sva_sync_remove_membership( $user_id, $group_id ){
 
 	$user_membership = wc_memberships_get_user_membership( $membership_id );
 
-	// wp_delete_post( $user_membership->get_id() );
-	// delete_user_meta( $user_id, '_sva_group_plan_' . $group_id );
-
 	$user_membership->update_status( 'cancelled' );
 
 	delete_user_meta( $user_id, '_sva_group_plan_' . $group_id );
@@ -76,43 +56,6 @@ function sva_sync_remove_membership( $user_id, $group_id ){
 }
 
 add_action( 'ld_removed_group_access', 'sva_sync_remove_membership', 15, 2 );
-
-//  membership pan id -->against--> varation product
-function sva_sync_store_membership_plan_id( $loop, $variation_data, $variation ){
-	woocommerce_wp_text_input(
-        array(
-            'id'          => '_sva_membership_plan_id_' . $loop,
-            'name'        => '_sva_membership_plan_id_' . $loop,
-            'value'       => get_post_meta( $variation->ID, '_sva_membership_plan_id', true ),
-            'label'       => 'Membership Plan ID',
-            'type'        => 'number',
-            'desc_tip'    => true,
-            'description' => 'Enter the WooCommerce Membership Plan ID for this variation.',
-        )
-    );
-}	
-
-add_action ( 'woocommerce_product_after_variable_attributes', 'sva_sync_store_membership_plan_id', 8, 3 );
-
-
-// Save Membership Plan ID for each variation.
-function sva_sync_save_membership_plan_id( $variation_id, $i ) {
-
-    $field_name = '_sva_membership_plan_id_' . $i;
-
-    $plan_id = absint(
-        wp_unslash( $_POST[ $field_name ] )
-    );
-
-    update_post_meta(
-        $variation_id,
-        '_sva_membership_plan_id',
-        $plan_id
-    );
-}
-
-add_action( 'woocommerce_save_product_variation', 'sva_sync_save_membership_plan_id', 10, 2 );
-
 
 function sva_sync_group_membership_status( $subscription, $new_status, $old_status ){
 	
