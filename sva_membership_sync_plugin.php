@@ -10,9 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// $my_group_id = 0;
+
 // Entry point
 function sva_sync_grant_membership( $user_id, $group_id ) {
-	
 	$leaders_ids     = learndash_get_groups_administrator_ids( $group_id );
 	$first_leader_id = reset( $leaders_ids );
 
@@ -25,7 +26,7 @@ function sva_sync_grant_membership( $user_id, $group_id ) {
 	$product_id = $first_item->get_product_id();
 	$variation_id = $first_item->get_variation_id();
 
-	// I want store custom field
+	
 	// get membership plan id
 	
 	$plan_id = get_post_meta(
@@ -34,8 +35,8 @@ function sva_sync_grant_membership( $user_id, $group_id ) {
 		true
 	);
 
-	// I have student Id so assign membership to the student
-	// $Student_ids = learndash_get_groups_user_ids( $group_id );
+	// user id is student id
+	
 
 	$args = array(
 		'plan_id' => $plan_id,
@@ -52,7 +53,9 @@ function sva_sync_grant_membership( $user_id, $group_id ) {
 
 	$membership_id = $membership->get_id();
 	update_user_meta( $user_id, '_sva_group_membership_' . $group_id, $membership_id );
-	
+
+	// global $my_group_id;
+    // global $my_group_id = $group_id;
 }
 
 add_action( 'ld_added_group_access', 'sva_sync_grant_membership', 10, 2 );
@@ -76,9 +79,9 @@ function sva_sync_remove_membership( $user_id, $group_id ){
 	delete_user_meta( $user_id, '_sva_group_membership_' . $group_id );
 }
 
-add_action( 'ld_removed_group_access', 'sva_sync_remove_membership', 15, 2);
+add_action( 'ld_removed_group_access', 'sva_sync_remove_membership', 15, 2 );
 
-// function to store membership pan id against varation product
+//  membership pan id -->against--> varation product
 function sva_sync_store_membership_plan_id( $loop, $variation_data, $variation ){
 	woocommerce_wp_text_input(
         array(
@@ -113,3 +116,31 @@ function sva_sync_save_membership_plan_id( $variation_id, $i ) {
 }
 
 add_action( 'woocommerce_save_product_variation', 'sva_sync_save_membership_plan_id', 10, 2 );
+
+
+function sva_sync_group_membership_status( $subscription, $new_status, $old_status ){
+	
+	$subscription_owner_id = $subscription->get_user_id();
+	
+	if ( ! learndash_is_group_leader_user( $subscription_owner_id ) ) {
+		return;
+	}
+
+	$group_ids = learndash_get_administrators_group_ids( $subscription_owner_id );
+	$group_id = reset( $group_ids );
+
+	if ( $new_status === 'on-hold' ) {
+        $new_status = 'paused';
+    }
+
+	$student_ids = learndash_get_groups_user_ids( $group_id );
+
+	foreach ( $student_ids as $student_id ) {
+		$membership_id = get_user_meta( $student_id, '_sva_group_membership_' . $group_id, true );
+		$membership = wc_memberships_get_user_membership( $membership_id );
+		$membership->update_status( $new_status );
+	}
+
+}
+
+add_action( 'woocommerce_subscription_status_updated', 'sva_sync_group_membership_status', 15, 3 );
