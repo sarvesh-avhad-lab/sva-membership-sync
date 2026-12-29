@@ -14,26 +14,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Entry point
 function sva_sync_grant_membership( $user_id, $group_id ) {
+	
 	$leaders_ids     = learndash_get_groups_administrator_ids( $group_id );
 	$first_leader_id = reset( $leaders_ids );
 
-	$subscriptions      = wcs_get_users_subscriptions( $first_leader_id );
-	$first_subscription = reset( $subscriptions );
-
-	$items = $first_subscription->get_items();
-	$first_item = reset( $items );
-
-	$product_id = $first_item->get_product_id();
-	$variation_id = $first_item->get_variation_id();
+	$leader_memberships = wc_memberships_get_user_memberships( $first_leader_id );
+	$leaders_first_membership = reset( $leader_memberships );
 
 	
 	// get membership plan id
+	$plan_id = $leaders_first_membership->get_plan_id();
 	
-	$plan_id = get_post_meta(
-		$variation_id,
-		'_sva_membership_plan_id',
-		true
-	);
+	// $plan_id = get_post_meta(
+	// 	$variation_id,
+	// 	'_sva_membership_plan_id',
+	// 	true
+	// );
 
 	// user id is student id
 	
